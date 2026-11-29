@@ -256,12 +256,12 @@ TRANSLATIONS.authValidation = {
       licenseId: 'License / Staff ID',
       licensePlaceholder: 'Enter license or staff ID',
       pendingRequest: 'Your staff registration request was submitted for admin review.',
-      adminPendingRequest: 'Your account request is pending Super Admin approval.',
-      adminPendingLogin: 'Your account request is still pending Super Admin approval.',
+      adminPendingRequest: 'Your account request is pending Hospital Administrator approval.',
+      adminPendingLogin: 'Your account request is still pending Hospital Administrator approval.',
       adminRejectedLogin: 'Your account request was not approved.',
-      roleSuper: 'Super Admin',
-      rolePatientAdmin: 'Patient Admin',
-      roleStaffAdmin: 'Staff Admin'
+      roleSuper: 'Hospital Administrator',
+      rolePatientAdmin: 'Patient Access Manager',
+      roleStaffAdmin: 'Human Resources Manager'
     },
     ar: {
       duplicate: 'يوجد حساب مسجل بالفعل بهذا البريد أو رقم الهاتف.',
@@ -276,12 +276,12 @@ TRANSLATIONS.authValidation = {
       licenseId: 'رقم الترخيص / الموظف',
       licensePlaceholder: 'أدخل رقم الترخيص أو الموظف',
       pendingRequest: 'تم إرسال طلب تسجيل الموظف للمراجعة من الإدارة.',
-      adminPendingRequest: 'طلب حسابك بانتظار موافقة المدير العام.',
-      adminPendingLogin: 'لا يزال طلب حسابك قيد انتظار موافقة المدير العام.',
+      adminPendingRequest: 'طلب حسابك بانتظار موافقة مدير المستشفى.',
+      adminPendingLogin: 'لا يزال طلب حسابك قيد انتظار موافقة مدير المستشفى.',
       adminRejectedLogin: 'لم تتم الموافقة على طلب حسابك.',
-      roleSuper: 'مدير عام',
-      rolePatientAdmin: 'مدير شؤون المرضى',
-      roleStaffAdmin: 'مدير شؤون الموظفين'
+      roleSuper: 'مدير المستشفى',
+      rolePatientAdmin: 'مدير خدمات المرضى',
+      roleStaffAdmin: 'مدير الموارد البشرية'
     }
   };
 Object.assign(TRANSLATIONS.authValidation.en, {
@@ -514,8 +514,8 @@ TRANSLATIONS.adminRequests = {
     doctor: 'Doctor',
     nurse: 'Nurse',
     admin: 'Admin',
-    patient_admin: 'Patient Admin',
-    staff_admin: 'Staff Admin'
+    patient_admin: 'Patient Access Manager',
+    staff_admin: 'Human Resources Manager'
   },
   ar: {
     navTitle: 'طلبات تسجيل الموظفين',
@@ -535,8 +535,8 @@ TRANSLATIONS.adminRequests = {
     doctor: 'طبيب',
     nurse: 'ممرض',
     admin: 'مدير',
-    patient_admin: 'مدير شؤون المرضى',
-    staff_admin: 'مدير شؤون الموظفين'
+    patient_admin: 'مدير خدمات المرضى',
+    staff_admin: 'مدير الموارد البشرية'
   }
 };
 TRANSLATIONS.adminRbac = {
@@ -552,9 +552,9 @@ TRANSLATIONS.adminRbac = {
     totalPatients: 'Patient records',
     openInquiries: 'Open inquiries',
     adminRole: 'Admin role',
-    roleSuper: 'Super Admin',
-    rolePatient: 'Patient Admin',
-    roleStaff: 'Staff Admin',
+    roleSuper: 'Hospital Administrator',
+    rolePatient: 'Patient Access Manager',
+    roleStaff: 'Human Resources Manager',
     nurseDirectory: 'Nurse directory',
     staffDirectory: 'Nurse directory',
     nurse: 'Nurse'
@@ -571,9 +571,9 @@ TRANSLATIONS.adminRbac = {
     totalPatients: 'سجلات المرضى',
     openInquiries: 'الاستفسارات المفتوحة',
     adminRole: 'دور الإدارة',
-    roleSuper: 'مدير عام',
-    rolePatient: 'مدير شؤون المرضى',
-    roleStaff: 'مدير شؤون الموظفين',
+    roleSuper: 'مدير المستشفى',
+    rolePatient: 'مدير خدمات المرضى',
+    roleStaff: 'مدير الموارد البشرية',
     nurseDirectory: 'دليل التمريض',
     staffDirectory: 'دليل التمريض',
     nurse: 'ممرض'
