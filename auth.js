@@ -37,14 +37,14 @@ render();
   if (page !== 'signup' && page !== 'login' && page !== 'forgot-password') return;
 
   window.__SANAD_USERS__ = Array.isArray(window.__SANAD_USERS__) ? window.__SANAD_USERS__ : [
-    { id: 'superadmin', name: 'Super Admin', email: 'superadmin@sanad.com', mobile: '+201000000001', password: 'superadmin123', role: 'admin', adminRole: 'super', gender: 'female', birthDate: '' },
-    { id: 'patientadmin', name: 'Patient Admin', email: 'patientadmin@sanad.com', mobile: '+201000000002', password: 'patientadmin123', role: 'admin', adminRole: 'patient', gender: 'female', birthDate: '' },
-    { id: 'staffadmin', name: 'Staff Admin', email: 'staffadmin@sanad.com', mobile: '+201000000003', password: 'staffadmin123', role: 'admin', adminRole: 'staff', gender: 'female', birthDate: '' },
+    { id: 'superadmin', name: 'Hospital Administrator', email: 'superadmin@sanad.com', mobile: '+201000000001', password: 'superadmin123', role: 'admin', adminRole: 'super', gender: 'female', birthDate: '' },
+    { id: 'patientadmin', name: 'Patient Access Manager', email: 'patientadmin@sanad.com', mobile: '+201000000002', password: 'patientadmin123', role: 'admin', adminRole: 'patient', gender: 'female', birthDate: '' },
+    { id: 'staffadmin', name: 'Human Resources Manager', email: 'staffadmin@sanad.com', mobile: '+201000000003', password: 'staffadmin123', role: 'admin', adminRole: 'staff', gender: 'female', birthDate: '' },
     { id: 'patient-account', name: 'Patient Account', email: 'patient@sanad.com', mobile: '+201234567890', password: 'patient123', role: 'patient', gender: 'female', birthDate: '' },
     { id: 'doctor-account', name: 'Dr. Lina Hassan', email: 'doctor@sanad.com', mobile: '+201234567891', password: 'doctor123', role: 'doctor', gender: 'female', birthDate: '' },
     { id: 'nurse-account', name: 'Nurse Account', email: 'nurse@sanad.com', mobile: '+201234567892', password: 'nurse123', role: 'nurse', gender: 'female', birthDate: '' },
-    { id: 'patient-admin-request', name: 'Patient Admin Applicant', email: 'patient-admin-applicant@sanad.com', mobile: '+201234567893', password: 'patientadmin123', role: 'admin', adminRole: 'patient', status: 'pending', gender: 'female', birthDate: '' },
-    { id: 'staff-admin-request', name: 'Staff Admin Applicant', email: 'staff-admin-applicant@sanad.com', mobile: '+201234567894', password: 'staffadmin123', role: 'admin', adminRole: 'staff', status: 'pending', gender: 'female', birthDate: '' }
+    { id: 'patient-admin-request', name: 'Patient Access Manager Applicant', email: 'patient-admin-applicant@sanad.com', mobile: '+201234567893', password: 'patientadmin123', role: 'admin', adminRole: 'patient', status: 'pending', gender: 'female', birthDate: '' },
+    { id: 'staff-admin-request', name: 'HR Manager Applicant', email: 'staff-admin-applicant@sanad.com', mobile: '+201234567894', password: 'staffadmin123', role: 'admin', adminRole: 'staff', status: 'pending', gender: 'female', birthDate: '' }
   ];
   window.__SANAD_SESSION__ = window.__SANAD_SESSION__ || null;
 
@@ -58,8 +58,8 @@ render();
       { id:'request-2', name:'Dr. Tarek Mansour', email:'', mobile:'', role:'doctor', specialty:'Pediatrics', licenseId:'MED-EG-73614', submitted:'2026-10-22', status:'pending' },
       { id:'request-3', name:'Dr. Leila Nassar', email:'', mobile:'', role:'doctor', specialty:'Neurology', licenseId:'MED-EG-90527', submitted:'2026-10-23', status:'pending' },
       { id:'request-4', name:'Nurse Applicant', email:'', mobile:'', role:'nurse', specialty:'Emergency Unit', licenseId:'NUR-EG-38120', submitted:'2026-10-23', status:'pending' },
-      { id:'request-patient-admin-demo', name:'Patient Admin Applicant', email:'patient-admin-applicant@sanad.com', mobile:'+201234567893', role:'patient_admin', specialty:'Patient Services', licenseId:'PA-EG-2026-01', submitted:'2026-10-24', status:'pending' },
-      { id:'request-staff-admin-demo', name:'Staff Admin Applicant', email:'staff-admin-applicant@sanad.com', mobile:'+201234567894', role:'staff_admin', specialty:'Administration', licenseId:'SA-EG-2026-01', submitted:'2026-10-24', status:'pending' }
+      { id:'request-patient-admin-demo', name:'Patient Access Manager Applicant', email:'patient-admin-applicant@sanad.com', mobile:'+201234567893', role:'patient_admin', specialty:'Patient Services', licenseId:'PA-EG-2026-01', submitted:'2026-10-24', status:'pending' },
+      { id:'request-staff-admin-demo', name:'HR Manager Applicant', email:'staff-admin-applicant@sanad.com', mobile:'+201234567894', role:'staff_admin', specialty:'Administration', licenseId:'SA-EG-2026-01', submitted:'2026-10-24', status:'pending' }
     ];
   const digits = value => String(value || '').replace(/\D/g, '');
   const canonicalMobile = (countryCode, mobile) => `${digits(countryCode)}${digits(mobile).replace(/^0/, '')}`;

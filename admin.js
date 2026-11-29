@@ -14,8 +14,8 @@
   hospitalUrl.search = new URLSearchParams({ lang: language, theme, adminRole }).toString();
   document.querySelectorAll('a[href="index.html"]').forEach(link => { link.href = hospitalUrl.href; });
 
-  window.__SANAD_SESSION__ = window.__SANAD_SESSION__ || { name: 'Sanad Admin', role: 'admin', adminRole };
-  const currentUser = { name: window.__SANAD_SESSION__.name || 'Sanad Admin', role: 'admin', adminRole };
+  window.__SANAD_SESSION__ = window.__SANAD_SESSION__ || { name: 'Hospital Administrator', role: 'admin', adminRole };
+  const currentUser = { name: window.__SANAD_SESSION__.name || 'Hospital Administrator', role: 'admin', adminRole };
 
   const copy = TRANSLATIONS.admin;
   let lang = language === 'ar' ? 'ar' : 'en';
@@ -81,16 +81,16 @@
     specialty:row.specialty, licenseId:row.license, submitted:row.submitted, status:row.status || 'pending'
   }));
   const adminRequestMocks = [
-    { id:'request-patient-admin-demo', name:'Patient Admin Applicant', email:'patient-admin-applicant@sanad.com', mobile:'+201234567893', role:'patient_admin', specialty:'Patient Services', licenseId:'PA-EG-2026-01', submitted:'2026-10-24', status:'pending' },
-    { id:'request-staff-admin-demo', name:'Staff Admin Applicant', email:'staff-admin-applicant@sanad.com', mobile:'+201234567894', role:'staff_admin', specialty:'Administration', licenseId:'SA-EG-2026-01', submitted:'2026-10-24', status:'pending' }
+    { id:'request-patient-admin-demo', name:'Patient Access Manager Applicant', email:'patient-admin-applicant@sanad.com', mobile:'+201234567893', role:'patient_admin', specialty:'Patient Services', licenseId:'PA-EG-2026-01', submitted:'2026-10-24', status:'pending' },
+    { id:'request-staff-admin-demo', name:'HR Manager Applicant', email:'staff-admin-applicant@sanad.com', mobile:'+201234567894', role:'staff_admin', specialty:'Administration', licenseId:'SA-EG-2026-01', submitted:'2026-10-24', status:'pending' }
   ];
   const staffRequests = Array.isArray(window.__SANAD_STAFF_REQUESTS__)
     ? window.__SANAD_STAFF_REQUESTS__
     : [...initialStaffRequests, ...adminRequestMocks];
   window.__SANAD_STAFF_REQUESTS__ = staffRequests;
   window.__SANAD_USERS__ = Array.isArray(window.__SANAD_USERS__) ? window.__SANAD_USERS__ : [
-    { id:'patient-admin-request', name:'Patient Admin Applicant', email:'patient-admin-applicant@sanad.com', mobile:'+201234567893', password:'patientadmin123', role:'admin', adminRole:'patient', status:'pending' },
-    { id:'staff-admin-request', name:'Staff Admin Applicant', email:'staff-admin-applicant@sanad.com', mobile:'+201234567894', password:'staffadmin123', role:'admin', adminRole:'staff', status:'pending' }
+    { id:'patient-admin-request', name:'Patient Access Manager Applicant', email:'patient-admin-applicant@sanad.com', mobile:'+201234567893', password:'patientadmin123', role:'admin', adminRole:'patient', status:'pending' },
+    { id:'staff-admin-request', name:'HR Manager Applicant', email:'staff-admin-applicant@sanad.com', mobile:'+201234567894', password:'staffadmin123', role:'admin', adminRole:'staff', status:'pending' }
   ];
   function updateAdminAccountStatus(request, status) {
     if (!['admin', 'patient_admin', 'staff_admin'].includes(request.role)) return;
@@ -137,7 +137,6 @@
   document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
   document.body.classList.toggle('dark',dark);
   document.body.classList.add('authorized');
-  document.getElementById('adminUser').textContent = currentUser.name || currentUser.email;
   document.getElementById('adminRoleTitle').textContent = rbacText(roleTitleKey);
   document.getElementById('languageToggle').textContent = lang === 'ar' ? 'EN' : 'العربية';
   const themeToggle = document.getElementById('themeToggle');
