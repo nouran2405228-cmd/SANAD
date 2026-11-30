@@ -10,6 +10,7 @@
   const app = document.getElementById('doctorApp');
   const denied = document.getElementById('accessDenied');
   const copy = TRANSLATIONS.doctor;
+  const sharedAppointmentsBody = document.getElementById('appointmentRows');
   const sidebarText = {
     en: {
       doctorWorkspace: 'DOCTOR WORKSPACE',
@@ -200,7 +201,38 @@
       badge.textContent = t(status);
       badge.className = `appointment-status-badge status-${status}`;
     });
-    document.getElementById('appointmentCount').textContent = appointmentRows.length;
+    renderSharedAppointments();
+    document.getElementById('appointmentCount').textContent =
+      appointmentRows.length + window.SANAD_SHARED_APPOINTMENTS.list().length;
+  }
+
+  function renderSharedAppointments() {
+    sharedAppointmentsBody.querySelectorAll('.shared-appointment-row').forEach(row => row.remove());
+    window.SANAD_SHARED_APPOINTMENTS.list().forEach(appointment => {
+      const row = document.createElement('tr');
+      row.className = 'appointment-row shared-appointment-row';
+      row.dataset.patientId = appointment.patientId || appointment.id;
+      row.dataset.time = appointment.time;
+      row.dataset.type = 'consultation';
+      row.dataset.status = appointment.status;
+      const values = [appointment.time, appointment.patient, appointment.patientId || appointment.id];
+      values.forEach((value, index) => {
+        const cell = document.createElement('td');
+        cell.textContent = value;
+        if (index === 1) cell.dir = 'auto';
+        row.appendChild(cell);
+      });
+      const typeCell = document.createElement('td');
+      typeCell.textContent = t('consultation');
+      row.appendChild(typeCell);
+      const statusCell = document.createElement('td');
+      const badge = document.createElement('span');
+      badge.className = `appointment-status-badge status-${appointment.status}`;
+      badge.textContent = t(appointment.status);
+      statusCell.appendChild(badge);
+      row.appendChild(statusCell);
+      sharedAppointmentsBody.appendChild(row);
+    });
   }
 
   function renderPrescriptions() {
@@ -270,5 +302,6 @@
   });
 
   window.SANAD_APPOINTMENT_STATUS.subscribe(() => renderAppointments());
+  window.SANAD_SHARED_APPOINTMENTS.subscribe(renderAppointments);
   updateLanguage();
 })();

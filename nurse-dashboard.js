@@ -1,5 +1,5 @@
 (() => {
-  const lang = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+  let lang = document.documentElement.lang === 'ar' ? 'ar' : 'en';
   let theme = localStorage.getItem('sanad_theme') === 'dark' ? 'dark' : 'light';
   if (sessionStorage.getItem('isLoggedIn') !== 'true' || sessionStorage.getItem('userRole') !== 'nurse') {
     location.replace(`login.html?${new URLSearchParams({lang,theme})}`);
@@ -10,7 +10,7 @@
   document.documentElement.classList.toggle('dark', theme === 'dark');
   document.documentElement.setAttribute('data-theme', theme);
   document.body.classList.toggle('dark', theme === 'dark');
-  document.querySelectorAll('input[type="text"], input[type="email"], input[type="tel"], input[type="search"], table td, [data-patient], .patient-name, .vitals-summary, #vitalsPatientName').forEach(element => element.setAttribute('dir', 'auto'));
+  document.querySelectorAll('input[type="text"], input[type="email"], input[type="tel"], input[type="search"], table td, .patient-name').forEach(element => element.setAttribute('dir', 'auto'));
   document.getElementById('todayLabel').textContent = new Date().toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-EG', {weekday:'short',year:'numeric',month:'short',day:'numeric'});
 
   const panels = Array.from(document.querySelectorAll('[data-panel]'));
@@ -91,146 +91,420 @@
     location.href = `index.html?${new URLSearchParams({lang,theme})}`;
   });
 
+  const defaultAssignedDoctors = ['Dr. Anya Sharma', 'Dr. Omar Farouk', 'Dr. Layla Hassan'];
+  window.__SANAD_NURSE_SESSION__ = window.__SANAD_NURSE_SESSION__ || {
+    name: localStorage.getItem('sanad_session_name') || 'Nurse Nadia',
+    assignedDoctors: defaultAssignedDoctors
+  };
+  const nurseSession = window.__SANAD_NURSE_SESSION__;
+  const assignedDoctors = nurseSession.assignedDoctors;
+  if (!Array.isArray(assignedDoctors) || assignedDoctors.length < 1 || assignedDoctors.length > 3 ||
+      assignedDoctors.some(doctor => typeof doctor !== 'string' || !doctor.trim())) {
+    throw new Error('The nurse session must include one to three assigned doctors.');
+  }
+  const scheduleRows = document.getElementById('scheduleRows');
+  const requestRows = document.getElementById('requestRows');
+  const selectedDate = document.getElementById('selectedDate');
+  const scheduleView = document.getElementById('scheduleView');
   const doctorFilter = document.getElementById('doctorFilter');
-  doctorFilter.addEventListener('change', () => {
-    document.querySelectorAll('#appointmentRows tr').forEach(row => {
-      row.hidden = doctorFilter.value !== 'all' && row.dataset.doctor !== doctorFilter.value;
+  const scheduleForm = document.getElementById('scheduleForm');
+  const nurseToday = new Date();
+  nurseToday.setHours(0, 0, 0, 0);
+  const todayValue = localDateValue(nurseToday);
+  const translate = text => window.sanadTranslate(text, lang);
+  const scheduleStatuses = ['scheduled', 'completed', 'postponed', 'cancelled'];
+  const requestStorageKey = 'sanad_appointment_requests';
+  let requests;
+
+  function localDateValue(date) {
+    const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+    return localDate.toISOString().slice(0, 10);
+  }
+  function addDays(dateValue, days) {
+    const date = new Date(`${dateValue}T00:00:00`);
+    date.setDate(date.getDate() + days);
+    return localDateValue(date);
+  }
+  function emptyRow(container, message, columnCount) {
+    const row = document.createElement('tr');
+    const cell = document.createElement('td');
+    cell.colSpan = columnCount;
+    cell.textContent = translate(message);
+    row.appendChild(cell);
+    container.appendChild(row);
+  }
+  function actionButton(label, action, className = 'row-action') {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = className;
+    button.dataset.action = action;
+    button.textContent = translate(label);
+    return button;
+  }
+  function tableCell(text, className = '') {
+    const cell = document.createElement('td');
+    if (className) cell.className = className;
+    cell.textContent = text;
+    cell.dir = 'auto';
+    return cell;
+  }
+  function formatDate(dateValue) {
+    return new Date(`${dateValue}T00:00:00`).toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', {
+      day: '2-digit', month: 'short', year: 'numeric'
     });
+  }
+  function renderAssignedDoctors() {
+    const badgeContainer = document.getElementById('assignedDoctorBadges');
+    badgeContainer.replaceChildren();
+    assignedDoctors.forEach(doctor => {
+      const badge = document.createElement('span');
+      badge.className = 'status-pill nurse-doctor-badge';
+      badge.textContent = translate(doctor);
+      badgeContainer.appendChild(badge);
+    });
+    document.getElementById('nurseGreeting').textContent = nurseSession.name;
+    document.getElementById('nurseGreeting').setAttribute('aria-label', nurseSession.name);
+  }
+  function populateDoctorOptions() {
+    const options = [
+      [doctorFilter, true],
+      [scheduleForm.elements.doctor, false]
+    ];
+    options.forEach(([select, includeAll]) => {
+      const selectedValue = select.value;
+      select.replaceChildren();
+      if (includeAll) {
+        const allOption = document.createElement('option');
+        allOption.value = 'all';
+        allOption.textContent = translate('All doctors');
+        select.appendChild(allOption);
+      } else {
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = translate('Select a doctor');
+        select.appendChild(placeholder);
+      }
+      assignedDoctors.forEach(doctor => {
+        const option = document.createElement('option');
+        option.value = doctor;
+        option.textContent = translate(doctor);
+        select.appendChild(option);
+      });
+      if ([...select.options].some(option => option.value === selectedValue)) select.value = selectedValue;
+    });
+  }
+  function readRequests() {
+    const stored = localStorage.getItem(requestStorageKey);
+    if (stored === null) {
+      const seededRequests = [
+        { id: 'request-mariam', patient: 'Mariam Hassan', doctor: assignedDoctors[0], date: addDays(todayValue, 1), time: '09:00', status: 'pending' },
+        { id: 'request-omar', patient: 'Omar Nabil', doctor: assignedDoctors[Math.min(1, assignedDoctors.length - 1)], date: addDays(todayValue, 2), time: '10:30', status: 'pending' },
+        { id: 'request-salma', patient: 'Salma Mahmoud', doctor: assignedDoctors[Math.min(2, assignedDoctors.length - 1)], date: addDays(todayValue, 3), time: '12:00', status: 'pending' }
+      ];
+      localStorage.setItem(requestStorageKey, JSON.stringify(seededRequests));
+      return seededRequests;
+    }
+    const parsed = JSON.parse(stored);
+    if (!Array.isArray(parsed) || parsed.some(request =>
+      !request || typeof request.id !== 'string' || typeof request.patient !== 'string' ||
+      typeof request.doctor !== 'string' || typeof request.date !== 'string' ||
+      typeof request.time !== 'string' || typeof request.status !== 'string'
+    )) {
+      throw new Error('Invalid appointment request data.');
+    }
+    return parsed;
+  }
+  function saveRequests() {
+    localStorage.setItem(requestStorageKey, JSON.stringify(requests));
+    renderRequests();
+  }
+  function saveAppointment(appointment) {
+    if (!assignedDoctors.includes(appointment.doctor)) {
+      throw new Error(translate('The selected doctor is not assigned to this nurse.'));
+    }
+    window.SANAD_SHARED_APPOINTMENTS.save(appointment);
+  }
+  function createSeedAppointments() {
+    if (window.SANAD_SHARED_APPOINTMENTS.list().length) return;
+    const examples = [
+      ['P-10482', 'Mariam Hassan', 0, '08:30'],
+      ['P-10483', 'Omar Nabil', 1, '09:15'],
+      ['P-10484', 'Salma Mahmoud', 2, '10:00']
+    ];
+    examples.forEach(([patientId, patient, doctorIndex, time]) => {
+      saveAppointment({
+        id: `nurse-demo-${patientId}`,
+        patient,
+        patientId,
+        doctor: assignedDoctors[Math.min(doctorIndex, assignedDoctors.length - 1)],
+        date: todayValue,
+        time,
+        status: 'scheduled'
+      });
+    });
+  }
+  function renderSchedule() {
+    scheduleRows.replaceChildren();
+    const startDate = selectedDate.value;
+    const endDate = scheduleView.value === 'week' ? addDays(startDate, 6) : startDate;
+    const filterDoctor = doctorFilter.value;
+    const appointments = window.SANAD_SHARED_APPOINTMENTS.list()
+      .filter(appointment =>
+        assignedDoctors.includes(appointment.doctor) &&
+        appointment.date >= startDate && appointment.date <= endDate &&
+        (filterDoctor === 'all' || appointment.doctor === filterDoctor)
+      )
+      .sort((left, right) => left.date.localeCompare(right.date) || left.time.localeCompare(right.time));
+    if (!appointments.length) {
+      emptyRow(scheduleRows, 'No appointments in this date range.', 6);
+      return;
+    }
+    appointments.forEach(appointment => {
+      const row = document.createElement('tr');
+      row.dataset.appointmentId = appointment.id;
+      row.append(
+        tableCell(appointment.patient, 'patient-name'),
+        tableCell(translate(appointment.doctor)),
+        tableCell(formatDate(appointment.date)),
+        tableCell(appointment.time)
+      );
+      const statusCell = document.createElement('td');
+      const badge = document.createElement('span');
+      badge.className = `status-pill ${appointment.status}`;
+      badge.textContent = translate(appointment.status[0].toUpperCase() + appointment.status.slice(1));
+      statusCell.appendChild(badge);
+      const actionsCell = document.createElement('td');
+      const actions = document.createElement('div');
+      actions.className = 'row-actions';
+      actions.append(actionButton('Edit', 'edit'), actionButton('Delete', 'delete'));
+      actionsCell.appendChild(actions);
+      row.append(statusCell, actionsCell);
+      scheduleRows.appendChild(row);
+    });
+  }
+  function renderRequests() {
+    requestRows.replaceChildren();
+    requests.filter(request => assignedDoctors.includes(request.doctor))
+      .sort((left, right) => left.date.localeCompare(right.date) || left.time.localeCompare(right.time))
+      .forEach(request => {
+        const row = document.createElement('tr');
+        row.dataset.requestId = request.id;
+        row.append(
+          tableCell(request.patient, 'patient-name'),
+          tableCell(translate(request.doctor)),
+          tableCell(formatDate(request.date)),
+          tableCell(request.time)
+        );
+        const statusCell = document.createElement('td');
+        const statusLabel = request.status === 'pending' ? 'Pending'
+          : request.status === 'approved' ? 'Approved'
+            : request.status === 'rejected' ? 'Rejected' : 'Rescheduled';
+        const badge = document.createElement('span');
+        badge.className = `status-pill ${request.status === 'rejected' ? 'cancelled' : request.status === 'rescheduled' ? 'rescheduled' : request.status === 'approved' ? 'completed' : 'pending'}`;
+        badge.textContent = translate(statusLabel);
+        statusCell.appendChild(badge);
+        const actionsCell = document.createElement('td');
+        const actions = document.createElement('div');
+        actions.className = 'row-actions';
+        if (request.status !== 'approved' && request.status !== 'rejected') {
+          actions.append(actionButton('Approve', 'approve'), actionButton('Reject', 'reject'), actionButton('Reschedule', 'reschedule'));
+        }
+        actionsCell.appendChild(actions);
+        row.append(statusCell, actionsCell);
+        requestRows.appendChild(row);
+      });
+    if (!requestRows.children.length) emptyRow(requestRows, 'No appointment requests for your assigned doctors.', 6);
+  }
+  function updateStaticLanguage() {
+    document.querySelectorAll('[data-nurse-i18n]').forEach(element => {
+      element.textContent = translate(element.dataset.nurseI18n);
+    });
+    populateDoctorOptions();
+    renderAssignedDoctors();
+    renderSchedule();
+    renderRequests();
+    document.getElementById('todayLabel').textContent = new Date().toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-EG', {
+      weekday: 'short', year: 'numeric', month: 'short', day: 'numeric'
+    });
+    document.getElementById('languageToggle').textContent = lang === 'ar' ? 'EN' : 'العربية';
+  }
+
+  selectedDate.min = todayValue;
+  selectedDate.value = todayValue;
+  scheduleForm.elements.date.min = todayValue;
+  scheduleForm.elements.date.value = todayValue;
+  populateDoctorOptions();
+  requests = readRequests();
+  createSeedAppointments();
+  updateStaticLanguage();
+  selectedDate.addEventListener('change', renderSchedule);
+  scheduleView.addEventListener('change', renderSchedule);
+  doctorFilter.addEventListener('change', renderSchedule);
+  window.SANAD_SHARED_APPOINTMENTS.subscribe(renderSchedule);
+  window.addEventListener('storage', event => {
+    if (event.key === requestStorageKey) {
+      requests = readRequests();
+      renderRequests();
+    }
+  });
+  window.addEventListener('sanadlanguagechange', event => {
+    event.preventDefault();
+    lang = event.detail.language;
+    updateStaticLanguage();
   });
 
-  function updateStatus(row, text, className) {
-    const badge = row.querySelector('.status-pill');
-    badge.textContent = window.sanadTranslate(text, lang);
-    badge.className = `status-pill ${className}`;
+  function makeInput(type, value, minimum = '') {
+    const input = document.createElement('input');
+    input.type = type;
+    input.value = value;
+    if (minimum) input.min = minimum;
+    return input;
   }
-  const todayAppointmentRows = [...document.querySelectorAll('#todayAppointmentRows tr')];
-  function renderTodayAppointmentStatuses() {
-    todayAppointmentRows.forEach(row => {
-      const select = row.querySelector('.nurse-status-select');
-      const status = window.SANAD_APPOINTMENT_STATUS.get(row.dataset.patientId);
-      select.value = status;
-      select.className = `nurse-status-select status-${status}`;
+  function makeDoctorSelect(value) {
+    const select = document.createElement('select');
+    assignedDoctors.forEach(doctor => {
+      const option = document.createElement('option');
+      option.value = doctor;
+      option.textContent = translate(doctor);
+      select.appendChild(option);
     });
+    select.value = value;
+    return select;
   }
-  document.getElementById('todayAppointmentRows').addEventListener('change', event => {
-    const select = event.target.closest('.nurse-status-select');
-    if (!select) return;
-    const row = select.closest('tr');
-    window.SANAD_APPOINTMENT_STATUS.set(row.dataset.patientId, select.value);
-  });
-  window.SANAD_APPOINTMENT_STATUS.subscribe(renderTodayAppointmentStatuses);
-  renderTodayAppointmentStatuses();
-
-  document.getElementById('appointmentRows').addEventListener('click', event => {
-    const button = event.target.closest('[data-appointment-action]');
+  scheduleRows.addEventListener('click', event => {
+    const button = event.target.closest('[data-action]');
     if (!button) return;
     const row = button.closest('tr');
-    if (button.dataset.appointmentAction === 'approve') updateStatus(row, 'Approved', 'completed');
-    if (button.dataset.appointmentAction === 'reschedule') updateStatus(row, 'Reschedule Requested', 'rescheduled');
-  });
-
-  document.getElementById('scheduleForm').addEventListener('submit', event => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    if (!form.reportValidity()) return;
-    const values = new FormData(form);
-    const dateValue = String(values.get('date'));
-    const date = new Date(`${dateValue}T00:00:00`);
-    const formattedDate = date.toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', {day:'2-digit',month:'short',year:'numeric'});
-    const row = document.createElement('tr');
-    row.dataset.doctor = String(values.get('doctor'));
-    const patientCell = document.createElement('td');
-    patientCell.className = 'patient-name';
-    patientCell.dir = 'auto';
-    patientCell.textContent = String(values.get('patient')).trim();
+    const appointment = window.SANAD_SHARED_APPOINTMENTS.list()
+      .find(item => item.id === row.dataset.appointmentId);
+    if (!appointment) return;
+    if (button.dataset.action === 'delete') {
+      window.SANAD_SHARED_APPOINTMENTS.remove(appointment.id);
+      return;
+    }
+    if (button.dataset.action === 'cancel-edit') {
+      renderSchedule();
+      return;
+    }
+    if (button.dataset.action === 'save-edit') {
+      const inputs = row.querySelectorAll('input, select');
+      const [doctorInput, dateInput, timeInput, statusInput] = inputs;
+      if (!dateInput.value || dateInput.value < todayValue || !timeInput.value) {
+        dateInput.setCustomValidity(translate('A future date is required.'));
+        dateInput.reportValidity();
+        dateInput.setCustomValidity('');
+        return;
+      }
+      saveAppointment({
+        ...appointment,
+        date: dateInput.value,
+        time: timeInput.value,
+        doctor: doctorInput.value,
+        status: statusInput.value
+      });
+      return;
+    }
+    if (button.dataset.action !== 'edit') return;
+    row.replaceChildren();
+    row.append(tableCell(appointment.patient, 'patient-name'));
     const doctorCell = document.createElement('td');
-    doctorCell.dir = 'auto';
-    doctorCell.textContent = String(values.get('doctor'));
+    const doctorSelect = makeDoctorSelect(appointment.doctor);
+    doctorCell.appendChild(doctorSelect);
     const dateCell = document.createElement('td');
-    dateCell.dir = 'auto';
-    dateCell.textContent = formattedDate;
+    dateCell.appendChild(makeInput('date', appointment.date, todayValue));
     const timeCell = document.createElement('td');
-    timeCell.dir = 'auto';
-    timeCell.textContent = String(values.get('time'));
+    timeCell.appendChild(makeInput('time', appointment.time));
     const statusCell = document.createElement('td');
-    const badge = document.createElement('span');
-    badge.className = 'status-pill pending';
-    badge.textContent = window.sanadTranslate('Pending', lang);
-    statusCell.appendChild(badge);
+    const statusSelect = document.createElement('select');
+    statusSelect.dataset.statusSelect = 'true';
+    scheduleStatuses.forEach(status => {
+      const option = document.createElement('option');
+      option.value = status;
+      option.textContent = translate(status[0].toUpperCase() + status.slice(1));
+      statusSelect.appendChild(option);
+    });
+    statusSelect.value = appointment.status;
+    statusCell.appendChild(statusSelect);
     const actionsCell = document.createElement('td');
     const actions = document.createElement('div');
     actions.className = 'row-actions';
-    [['approve','Approve'],['reschedule','Reschedule']].forEach(([action,label]) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'row-action';
-      button.dataset.appointmentAction = action;
-      button.textContent = window.sanadTranslate(label, lang);
-      actions.appendChild(button);
-    });
+    actions.append(actionButton('Save', 'save-edit'), actionButton('Cancel', 'cancel-edit'));
     actionsCell.appendChild(actions);
-    row.append(patientCell, doctorCell, dateCell, timeCell, statusCell, actionsCell);
-    document.getElementById('appointmentRows').appendChild(row);
-    form.reset();
-    doctorFilter.value = 'all';
-    doctorFilter.dispatchEvent(new Event('change'));
+    row.append(doctorCell, dateCell, timeCell, statusCell, actionsCell);
   });
-
-  const vitalsModal = document.getElementById('vitalsModal');
-  const vitalsForm = document.getElementById('vitalsForm');
-  let activeTaskCard = null;
-  function closeVitals() {
-    vitalsModal.classList.remove('open');
-    vitalsModal.setAttribute('aria-hidden', 'true');
-    activeTaskCard = null;
-  }
-  document.getElementById('taskList').addEventListener('click', event => {
-    const taskCard = event.target.closest('.task-card');
-    if (!taskCard) return;
-    if (event.target.closest('[data-edit-vitals]')) {
-      activeTaskCard = taskCard;
-      document.getElementById('vitalsPatientName').textContent = taskCard.dataset.patient;
-      vitalsForm.querySelectorAll('[name]').forEach(input => {
-        input.value = taskCard.querySelector(`[data-vital="${input.name}"]`).textContent === 'Not recorded'
-          ? ''
-          : taskCard.querySelector(`[data-vital="${input.name}"]`).textContent;
-      });
-      vitalsModal.classList.add('open');
-      vitalsModal.setAttribute('aria-hidden', 'false');
-      vitalsForm.querySelector('input').focus();
-    }
-    if (event.target.closest('[data-cycle-task]')) {
-      const status = taskCard.querySelector('.task-status');
-      const currentStatus = status.classList.contains('pending') ? 'Pending'
-        : status.classList.contains('in-progress') ? 'In Progress' : 'Completed';
-      const nextStatus = {
-        Pending: {text:'In Progress',className:'in-progress',button:'Complete Task'},
-        'In Progress': {text:'Completed',className:'completed',button:'Reopen Task'},
-        Completed: {text:'Pending',className:'pending',button:'Start Task'}
-      }[currentStatus];
-      status.textContent = window.sanadTranslate(nextStatus.text, lang);
-      status.className = `status-pill task-status ${nextStatus.className}`;
-      taskCard.querySelector('[data-cycle-task]').textContent = window.sanadTranslate(nextStatus.button, lang);
-    }
-  });
-  vitalsForm.addEventListener('submit', event => {
+  scheduleForm.addEventListener('submit', event => {
     event.preventDefault();
-    if (!activeTaskCard || !vitalsForm.reportValidity()) return;
-    const values = new FormData(vitalsForm);
-    ['bloodPressure','temperature','heartRate','weight'].forEach(name => {
-      const value = String(values.get(name)).trim();
-      activeTaskCard.querySelector(`[data-vital="${name}"]`).textContent = value || 'Not recorded';
+    if (!scheduleForm.reportValidity()) return;
+    const values = new FormData(scheduleForm);
+    const date = String(values.get('date'));
+    const doctor = String(values.get('doctor'));
+    if (date < todayValue || !assignedDoctors.includes(doctor)) {
+      throw new Error(translate(date < todayValue ? 'A future date is required.' : 'The selected doctor is not assigned to this nurse.'));
+    }
+    saveAppointment({
+      id: `nurse-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      patient: String(values.get('patient')).trim(),
+      doctor,
+      date,
+      time: String(values.get('time')),
+      status: 'scheduled'
     });
-    closeVitals();
+    scheduleForm.reset();
+    scheduleForm.elements.date.value = todayValue;
+    scheduleForm.elements.doctor.value = '';
   });
-  document.getElementById('closeVitals').addEventListener('click', closeVitals);
-  vitalsModal.addEventListener('click', event => {
-    if (event.target === vitalsModal) closeVitals();
-  });
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && vitalsModal.classList.contains('open')) closeVitals();
+  requestRows.addEventListener('click', event => {
+    const button = event.target.closest('[data-action]');
+    if (!button) return;
+    const request = requests.find(item => item.id === button.closest('tr').dataset.requestId);
+    if (!request || !assignedDoctors.includes(request.doctor)) return;
+    if (button.dataset.action === 'approve') {
+      request.status = 'approved';
+      request.appointmentId = request.appointmentId || `request-${request.id}`;
+      saveAppointment({
+        id: request.appointmentId,
+        patient: request.patient,
+        doctor: request.doctor,
+        date: request.date,
+        time: request.time,
+        status: 'scheduled'
+      });
+      saveRequests();
+      return;
+    }
+    if (button.dataset.action === 'reject') {
+      request.status = 'rejected';
+      saveRequests();
+      return;
+    }
+    if (button.dataset.action === 'cancel-reschedule') {
+      renderRequests();
+      return;
+    }
+    if (button.dataset.action === 'save-reschedule') {
+      const [dateInput, timeInput] = button.closest('tr').querySelectorAll('input');
+      if (!dateInput.value || dateInput.value < todayValue || !timeInput.value) {
+        dateInput.setCustomValidity(translate('A future date is required.'));
+        dateInput.reportValidity();
+        dateInput.setCustomValidity('');
+        return;
+      }
+      request.date = dateInput.value;
+      request.time = timeInput.value;
+      request.status = 'rescheduled';
+      saveRequests();
+      return;
+    }
+    if (button.dataset.action === 'reschedule') {
+      const row = button.closest('tr');
+      const cells = row.querySelectorAll('td');
+      cells[2].replaceChildren(makeInput('date', request.date, todayValue));
+      cells[3].replaceChildren(makeInput('time', request.time));
+      const actions = cells[5].querySelector('.row-actions');
+      actions.replaceChildren(actionButton('Save Reschedule', 'save-reschedule'), actionButton('Cancel', 'cancel-reschedule'));
+    }
   });
 
   const requestedSection = location.hash.slice(1);
-  if (panels.some(panel => panel.dataset.panel === requestedSection)) showPanel(requestedSection);
+  if (panels.some(panel => panel.dataset.panel === requestedSection)) updateActiveNav(requestedSection);
 })();
