@@ -11,9 +11,12 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="analytics.css">
   <link rel="stylesheet" href="chatbot.css">
   <script src="translations.js"></script>
   <script src="language.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="analytics.js" defer></script>
   <script src="mock-data.js" defer></script>
   <script src="admin.js" defer></script>
 </head>
@@ -47,6 +50,7 @@
       <div class="sidebar-foot"><span class="live-indicator"></span><span data-i18n="localMode">ADMIN WORKSPACE</span></div>
     </aside>
     <main class="admin-main">
+      <section class="analytics-section" id="statistical-analysis" data-analytics-root></section>
       <section class="admin-section page-intro" id="overview" data-rbac="super">
         <div><span class="section-kicker" data-i18n="overviewKicker">SANAD / ADMINISTRATION</span><h1 data-i18n="dashboardTitle">Hospital overview</h1><p data-i18n="dashboardIntro">Operations, access, and care activity in one place.</p></div>
         <div class="today-chip"><span class="live-indicator"></span><span id="todayLabel"></span></div>

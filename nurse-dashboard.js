@@ -77,6 +77,7 @@
     document.documentElement.setAttribute('data-theme', theme);
     document.body.classList.toggle('dark', theme === 'dark');
     themeToggle.innerHTML = themeIcons[theme];
+    if (analyticsView) analyticsView.update({ theme });
     const current = new URLSearchParams(location.search);
     current.set('theme', theme);
     history.replaceState(null, '', `${location.pathname}?${current}${location.hash}`);
@@ -115,6 +116,7 @@
   const scheduleStatuses = ['scheduled', 'completed', 'postponed', 'cancelled'];
   const requestStorageKey = 'sanad_appointment_requests';
   let requests;
+  let analyticsView;
 
   function localDateValue(date) {
     const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
@@ -217,6 +219,7 @@
   function saveRequests() {
     localStorage.setItem(requestStorageKey, JSON.stringify(requests));
     renderRequests();
+    updateAnalytics();
   }
   function saveAppointment(appointment) {
     if (!assignedDoctors.includes(appointment.doctor)) {
@@ -327,6 +330,15 @@
       weekday: 'short', year: 'numeric', month: 'short', day: 'numeric'
     });
     document.getElementById('languageToggle').textContent = lang === 'ar' ? 'EN' : 'العربية';
+    if (analyticsView) analyticsView.update({ language: lang });
+  }
+  function updateAnalytics() {
+    if (!analyticsView) return;
+    analyticsView.updateContext({
+      assignedDoctors,
+      appointments: window.SANAD_SHARED_APPOINTMENTS.list(),
+      requests
+    });
   }
 
   selectedDate.min = todayValue;
@@ -336,15 +348,28 @@
   populateDoctorOptions();
   requests = readRequests();
   createSeedAppointments();
+  analyticsView = window.SANAD_ANALYTICS.mount(document.querySelector('[data-analytics-root]'), {
+    role: 'nurse',
+    language: lang,
+    context: {
+      assignedDoctors,
+      appointments: window.SANAD_SHARED_APPOINTMENTS.list(),
+      requests
+    }
+  });
   updateStaticLanguage();
   selectedDate.addEventListener('change', renderSchedule);
   scheduleView.addEventListener('change', renderSchedule);
   doctorFilter.addEventListener('change', renderSchedule);
-  window.SANAD_SHARED_APPOINTMENTS.subscribe(renderSchedule);
+  window.SANAD_SHARED_APPOINTMENTS.subscribe(() => {
+    renderSchedule();
+    updateAnalytics();
+  });
   window.addEventListener('storage', event => {
     if (event.key === requestStorageKey) {
       requests = readRequests();
       renderRequests();
+      updateAnalytics();
     }
   });
   window.addEventListener('sanadlanguagechange', event => {

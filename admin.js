@@ -7,7 +7,7 @@
   const requestedAdminRole = sessionStorage.getItem('userRole') === 'admin'
     ? storedAdminRole || query.get('adminRole') || 'super'
     : query.get('adminRole') || storedAdminRole || 'super';
-  const adminRole = allowedAdminRoles.includes(requestedAdminRole) ? requestedAdminRole : 'super';
+  let adminRole = allowedAdminRoles.includes(requestedAdminRole) ? requestedAdminRole : 'super';
   localStorage.setItem('admin_role', adminRole);
 
   const hospitalUrl = new URL('index.html', location.href);
@@ -26,10 +26,27 @@
   const fmtDate = date => new Date(`${date}T12:00:00`).toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-EG',{day:'numeric',month:'short'});
   document.querySelectorAll('[data-request-i18n]').forEach(element => { element.textContent = requestText(element.dataset.requestI18n); });
   document.querySelectorAll('[data-rbac-i18n]').forEach(element => { element.textContent = rbacText(element.dataset.rbacI18n); });
-  document.querySelectorAll('[data-rbac]').forEach(element => {
-    element.hidden = !element.dataset.rbac.split(/\s+/).includes(adminRole);
-  });
-  const roleTitleKey = adminRole === 'patient' ? 'rolePatient' : adminRole === 'staff' ? 'roleStaff' : 'roleSuper';
+  function applyAdminRole(nextRole) {
+    if (!allowedAdminRoles.includes(nextRole)) return;
+    adminRole = nextRole;
+    localStorage.setItem('admin_role', adminRole);
+    if (window.__SANAD_SESSION__) window.__SANAD_SESSION__.adminRole = adminRole;
+    hospitalUrl.search = new URLSearchParams({ lang, theme: dark ? 'dark' : 'light', adminRole }).toString();
+    document.querySelectorAll('a[href*="index.html"]').forEach(link => { link.href = hospitalUrl.href; });
+    document.querySelectorAll('[data-rbac]').forEach(element => {
+      element.hidden = !element.dataset.rbac.split(/\s+/).includes(adminRole);
+    });
+    const roleTitleKey = adminRole === 'patient' ? 'rolePatient' : adminRole === 'staff' ? 'roleStaff' : 'roleSuper';
+    document.getElementById('adminRoleTitle').textContent = rbacText(roleTitleKey);
+    if (analyticsView) analyticsView.update({ role: adminRole });
+    const routeParams = new URLSearchParams(location.search);
+    routeParams.set('adminRole', adminRole);
+    routeParams.set('lang', lang);
+    routeParams.set('theme', dark ? 'dark' : 'light');
+    history.replaceState({ section: 'statistical-analysis' }, '', `${location.pathname}?${routeParams}#statistical-analysis`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  let analyticsView;
   const formatMoney = value => `${Number(value || 0).toLocaleString('en-US')} EGP`;
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const id = () => `sanad-${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
@@ -137,7 +154,7 @@
   document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
   document.body.classList.toggle('dark',dark);
   document.body.classList.add('authorized');
-  document.getElementById('adminRoleTitle').textContent = rbacText(roleTitleKey);
+  applyAdminRole(adminRole);
   document.getElementById('languageToggle').textContent = lang === 'ar' ? 'EN' : 'العربية';
   const themeToggle = document.getElementById('themeToggle');
   const themeIcons = {
@@ -149,7 +166,16 @@
   document.querySelectorAll('[data-i18n]').forEach(element => { element.textContent = t(element.dataset.i18n); });
   document.querySelectorAll('[data-i18n-placeholder]').forEach(element => { element.placeholder = t(element.dataset.i18nPlaceholder); });
   document.getElementById('brandText').innerHTML = `${escapeHtml(t('brand'))}<small>${escapeHtml(t('brandSub'))}</small>`;
-  themeToggle.addEventListener('click',() => { dark = !dark; window.__SANAD_PREFS__ = { ...(window.__SANAD_PREFS__ || {}), theme: dark ? 'dark' : 'light' }; localStorage.setItem('sanad_theme', dark ? 'dark' : 'light'); document.documentElement.classList.toggle('dark', dark); document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light'); document.body.classList.toggle('dark',dark); themeToggle.innerHTML = themeIcons[dark ? 'dark' : 'light']; });
+  analyticsView = window.SANAD_ANALYTICS.mount(document.querySelector('[data-analytics-root]'), {
+    role: adminRole,
+    language: lang
+  });
+  window.addEventListener('sanadlanguagechange', event => {
+    lang = event.detail.language;
+    analyticsView.update({ language: lang });
+    document.getElementById('adminRoleTitle').textContent = rbacText(adminRole === 'patient' ? 'rolePatient' : adminRole === 'staff' ? 'roleStaff' : 'roleSuper');
+  });
+  themeToggle.addEventListener('click',() => { dark = !dark; window.__SANAD_PREFS__ = { ...(window.__SANAD_PREFS__ || {}), theme: dark ? 'dark' : 'light' }; localStorage.setItem('sanad_theme', dark ? 'dark' : 'light'); document.documentElement.classList.toggle('dark', dark); document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light'); document.body.classList.toggle('dark',dark); themeToggle.innerHTML = themeIcons[dark ? 'dark' : 'light']; analyticsView.update({ theme: dark ? 'dark' : 'light' }); });
   document.getElementById('logoutButton').addEventListener('click',() => { window.__SANAD_SESSION__ = null; sessionStorage.removeItem('isLoggedIn'); sessionStorage.removeItem('userRole'); localStorage.removeItem('admin_role'); localStorage.removeItem('sanad_session_active'); localStorage.removeItem('sanad_session_role'); localStorage.removeItem('sanad_session_name'); location.href = `index.html?lang=${lang}&theme=${dark ? 'dark' : 'light'}`; });
 
   function status(value) {

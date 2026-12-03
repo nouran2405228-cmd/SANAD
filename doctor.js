@@ -9,6 +9,7 @@
   const layout = document.getElementById('doctorLayout');
   const app = document.getElementById('doctorApp');
   const denied = document.getElementById('accessDenied');
+  let analyticsView;
   const copy = TRANSLATIONS.doctor;
   const sharedAppointmentsBody = document.getElementById('appointmentRows');
   const sidebarText = {
@@ -47,6 +48,10 @@
   window.__SANAD_SESSION__ = { name: doctorName, role: 'doctor' };
   layout.hidden = false;
   app.hidden = false;
+  analyticsView = window.SANAD_ANALYTICS.mount(document.querySelector('[data-analytics-root]'), {
+    role: 'doctor',
+    language: lang
+  });
   const patientRecords = [...document.querySelectorAll('#patientRecords .patient-record')];
   const appointmentRows = [...document.querySelectorAll('#appointmentRows .appointment-row')];
   const doctorNavLinks = [...document.querySelectorAll('#doctorNav [data-section]')];
@@ -109,6 +114,7 @@
     event.preventDefault();
     lang = event.detail.language;
     updateLanguage();
+    analyticsView.update({ language: lang });
   });
   document.getElementById('themeToggle').addEventListener('click', () => {
     theme = theme === 'dark' ? 'light' : 'dark';
@@ -118,6 +124,7 @@
     document.body.classList.toggle('dark', theme === 'dark');
     document.getElementById('themeToggle').innerHTML = themeIcons[theme];
     updateNavigation();
+    analyticsView.update({ theme });
   });
   document.getElementById('logoutButton').addEventListener('click', () => {
     window.__SANAD_SESSION__ = null;
