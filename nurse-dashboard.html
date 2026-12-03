@@ -12,10 +12,13 @@
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="admin.css">
   <link rel="stylesheet" href="nurse-dashboard.css">
+  <link rel="stylesheet" href="analytics.css">
   <link rel="stylesheet" href="chatbot.css">
   <script src="translations.js"></script>
   <script src="language.js"></script>
   <script src="appointment-state.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="analytics.js" defer></script>
   <script src="nurse-dashboard.js" defer></script>
 </head>
 <body class="admin-body nurse-body">
@@ -50,6 +53,8 @@
         <div><span class="section-kicker">SANAD / NURSING WORKSPACE</span><h1>Nurse Dashboard</h1><p>Coordinate appointment schedules for your assigned doctors.</p></div>
         <div class="nurse-intro-meta"><div class="nurse-assigned-doctors"><span class="section-kicker">ASSIGNED DOCTORS</span><div id="assignedDoctorBadges" class="nurse-doctor-badges"></div></div><div class="today-chip"><span class="live-indicator"></span><time id="todayLabel"></time></div></div>
       </section>
+
+      <section class="analytics-section" id="statistical-analysis" data-analytics-root></section>
 
       <section class="admin-section management-section nurse-section active-section" id="today-appointments" data-panel="today-appointments">
         <div class="section-heading"><div><span class="section-kicker">APPOINTMENT COORDINATION</span><h2>Appointment Schedule</h2><p>Manage appointments for your assigned doctors.</p></div></div>
