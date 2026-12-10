@@ -1,0 +1,3 @@
+# Keeps every existing link to "signup.html" working now that the page is PHP.
+RewriteEngine On
+RewriteRule ^signup\.html$ signup.php [L,QSA]

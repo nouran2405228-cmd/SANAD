@@ -1,0 +1,523 @@
+body.admin-body.nurse-body {
+  visibility: hidden
+}
+body.admin-body.nurse-body.authorized {
+  visibility: visible
+}
+.nurse-main {
+  max-width: 1400px;
+  min-height: 100vh
+}
+.nurse-intro-meta {
+  display: grid;
+  justify-items: end;
+  gap: 10px
+}
+.nurse-assigned-doctors {
+  display: grid;
+  justify-items: end;
+  gap: 6px
+}
+.nurse-assigned-doctors .section-kicker {
+  margin: 0
+}
+.nurse-doctor-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 5px
+}
+.nurse-doctor-badge {
+  font-size: 9px
+}
+.nurse-section {
+  display: block
+}
+.nurse-section.active-section {
+  display: block
+}
+.schedule-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0 12px;
+  color: var(--color-text-muted);
+  font-size: 10px;
+  font-weight: 700
+}
+.schedule-filter select,
+.schedule-filter input {
+  min-height: 34px;
+  min-width: 190px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 10px
+}
+.schedule-filter select:focus,
+.schedule-filter input:focus {
+  outline: 2px solid color-mix(in srgb,var(--color-brand) 25%,transparent);
+  border-color: var(--color-brand)
+}
+.nurse-schedule-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px
+}
+.nurse-schedule-controls .schedule-filter {
+  margin: 12px 0
+}
+.nurse-schedule-controls .schedule-filter input {
+  min-width: 160px
+}
+.nurse-table-scroll {
+  margin-bottom: 28px
+}
+.nurse-table-scroll td input,
+.nurse-table-scroll td select {
+  min-height: 32px;
+  min-width: 100px;
+  max-width: 180px;
+  padding: 0 7px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 10px
+}
+.status-pill.pending {
+  background: var(--color-warning-bg);
+  color: var(--color-warning)
+}
+.status-pill.scheduled {
+  background: var(--color-info-bg);
+  color: var(--color-info)
+}
+.status-pill.rescheduled {
+  background: var(--color-info-bg);
+  color: var(--color-info)
+}
+.status-pill.completed {
+  background: var(--color-success-bg);
+  color: var(--color-success)
+}
+.schedule-form-heading {
+  margin-top: 30px
+}
+.nurse-form {
+  grid-template-columns: repeat(4,minmax(130px,1fr))
+}
+@media (max-width: 1024px) {
+  .nurse-form {
+    grid-template-columns: repeat(2,minmax(0,1fr))
+  }
+}
+@media (max-width: 768px) {
+  .admin-layout {
+    grid-template-columns: 1fr
+  }
+  .admin-main {
+    width: 100%;
+    padding-top: 24px
+  }
+}
+@media (max-width: 480px) {
+  .nurse-form {
+    grid-template-columns: 1fr
+  }
+  .admin-topbar {
+    padding: 8px 12px
+  }
+  .admin-top-actions {
+    gap: 5px
+  }
+  .admin-user {
+    display: none
+  }
+
+  .schedule-filter {
+    align-items: flex-start;
+    flex-direction: column
+  }
+  .schedule-filter select,
+  .schedule-filter input {
+    width: 100%
+  }
+  .nurse-intro-meta,
+  .nurse-assigned-doctors {
+    justify-items: start
+  }
+  .nurse-doctor-badges {
+    justify-content: flex-start
+  }
+}
+.control-button.back-to-site {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  vertical-align: middle;
+  padding: 0.5rem 1rem;
+  color: var(--color-text-dark, #0f172a);
+}
+.dark .control-button.back-to-site {
+  color: var(--color-text);
+}
+
+/* ===== Patient Vitals & Clinical Observations ===== */
+.vitals-root {
+  min-width: 0
+}
+.vitals-module {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  color: var(--color-text)
+}
+.vitals-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px
+}
+.vitals-heading {
+  min-width: 0;
+  flex: 1 1 220px
+}
+.vitals-heading .section-kicker {
+  display: block;
+  margin: 0 0 5px
+}
+.vitals-title {
+  margin: 0;
+  color: var(--color-text);
+  font: 700 18px/1.3 Manrope,'Noto Sans Arabic',sans-serif;
+  letter-spacing: 0
+}
+.vitals-intro {
+  margin: 6px 0 0;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  line-height: 1.5
+}
+.vitals-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-success-bg);
+  color: var(--color-success);
+  font-size: 10px;
+  font-weight: 700
+}
+.vitals-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor
+}
+.vitals-field {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  color: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 700
+}
+.vitals-field input,
+.vitals-field select,
+.vitals-filter select {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 12px
+}
+.vitals-field input:focus-visible,
+.vitals-field select:focus-visible,
+.vitals-filter select:focus-visible,
+.vitals-action-button:focus-visible,
+.vitals-secondary-button:focus-visible,
+.vitals-form .primary-button:focus-visible,
+.vitals-subtitle:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px
+}
+.vitals-patient-picker {
+  max-width: 360px
+}
+.vitals-patient-chip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 700
+}
+.vitals-patient-chip strong {
+  color: var(--color-text);
+  font-size: 13px
+}
+.vitals-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px
+}
+.vitals-action-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background var(--motion-theme),border-color var(--motion-theme),color var(--motion-theme)
+}
+.vitals-action-button:hover {
+  border-color: var(--color-brand);
+  background: var(--color-brand-soft)
+}
+.vitals-action-button.is-active {
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-on-brand)
+}
+.vitals-action-button.is-secondary {
+  border-style: dashed;
+  color: var(--color-brand)
+}
+.vitals-icon {
+  display: inline-flex;
+  flex: none;
+  width: 18px;
+  height: 18px
+}
+.vitals-icon svg {
+  width: 100%;
+  height: 100%
+}
+.vitals-message {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 600
+}
+.vitals-message.is-success {
+  background: var(--color-success-bg);
+  color: var(--color-success)
+}
+.vitals-message.is-error {
+  background: var(--color-danger-bg);
+  color: var(--color-danger)
+}
+.vitals-form {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted)
+}
+.vitals-form-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--color-brand);
+  font: 700 14px/1.3 Manrope,'Noto Sans Arabic',sans-serif
+}
+.vitals-form-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(150px,1fr));
+  gap: 12px
+}
+.vitals-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px
+}
+.vitals-secondary-button {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer
+}
+.vitals-secondary-button:hover {
+  background: var(--color-brand-soft)
+}
+.vitals-subtitle {
+  margin: 0;
+  color: var(--color-text);
+  font: 700 14px/1.3 Manrope,'Noto Sans Arabic',sans-serif
+}
+.vitals-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(140px,1fr));
+  gap: 10px
+}
+.vitals-card {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface)
+}
+.vitals-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-brand)
+}
+.vitals-card-label {
+  color: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 700
+}
+.vitals-card-value {
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere
+}
+.vitals-card-value .vitals-number {
+  font: 800 22px/1.2 Manrope,'Noto Sans Arabic',sans-serif
+}
+.vitals-card-value .vitals-unit,
+.vitals-history-value .vitals-unit {
+  color: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 600
+}
+.vitals-card-value.is-empty {
+  color: var(--color-text-muted);
+  font-weight: 600
+}
+.vitals-card.is-empty {
+  border-style: dashed;
+  background: var(--color-surface-muted)
+}
+.vitals-card-meta {
+  color: var(--color-text-muted);
+  font-size: 10px;
+  line-height: 1.5
+}
+.vitals-history {
+  display: grid;
+  gap: 10px
+}
+.vitals-history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px
+}
+.vitals-filter {
+  min-width: 160px
+}
+.vitals-history-list {
+  display: grid;
+  gap: 8px;
+  max-height: 340px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none
+}
+.vitals-history-item {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface)
+}
+.vitals-history-item > .vitals-icon {
+  color: var(--color-brand)
+}
+.vitals-history-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0
+}
+.vitals-history-text strong {
+  color: var(--color-text);
+  font-size: 12px
+}
+.vitals-history-text small {
+  color: var(--color-text-muted);
+  font-size: 10px;
+  line-height: 1.5
+}
+.vitals-history-value {
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: end;
+  white-space: nowrap
+}
+.vitals-empty {
+  margin: 0;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  font-size: 11px
+}
+.vitals-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap
+}
+@media (max-width: 768px) {
+  .vitals-patient-picker {
+    max-width: none
+  }
+  .vitals-action-button {
+    flex: 1 1 calc(50% - 8px)
+  }
+  .vitals-history-item {
+    grid-template-columns: auto minmax(0,1fr)
+  }
+  .vitals-history-value {
+    grid-column: 2;
+    text-align: start
+  }
+}
