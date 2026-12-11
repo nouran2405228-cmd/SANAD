@@ -9,10 +9,6 @@ use Sanad\Models\User;
 use Sanad\Models\UserRepository;
 use Sanad\Models\UserRole;
 
-/**
- * Database login. Pending non-patient accounts are refused with the
- * "pending approval" message; everyone else is logged in normally.
- */
 class LoginController
 {
     private const ADMIN_ROLES = ['hospital_admin', 'patient_access_manager', 'hr_manager'];
@@ -24,10 +20,6 @@ class LoginController
     ) {
     }
 
-    /**
-     * @param array<string, mixed> $input Raw POST data
-     * @return array{status: int, body: array<string, mixed>}
-     */
     public function handle(string $method, array $input): array
     {
         $lang = ($input['lang'] ?? 'en') === 'ar' ? 'ar' : 'en';
@@ -51,7 +43,6 @@ class LoginController
 
         $role = UserRole::from((string) $row['role']);
 
-        // Non-patient account still waiting for approval: no login.
         if ($role->requiresApproval() && $row['approval_status'] === 'pending') {
             return $this->failure(403, 'pending', 'success_pending', $lang);
         }
@@ -79,7 +70,7 @@ class LoginController
         ];
     }
 
-    /** @return array{status: int, body: array<string, mixed>} */
+    
     private function failure(int $status, string $code, string $messageCode, string $lang): array
     {
         return [
