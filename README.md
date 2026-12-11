@@ -3,14 +3,14 @@
 The database lives in XAMPP (MySQL / phpMyAdmin, database `sanad_hospital`). No SQL files are kept in this project.
 The `users` table needs the `license_number` and `approval_status` columns (added once in phpMyAdmin).
 
-## Setup
+## Setup 
 1. Copy this folder to `C:\xampp\htdocs\SANAD_MVC_frontend`; start **Apache** and **MySQL** in XAMPP.
 2. Open `http://localhost/SANAD_MVC_frontend/views/signup.php`
    (`signup.html` links are rewritten to it by `views/.htaccess`).
 3. DB credentials: `config/config.php` (localhost / root / empty password).
 4. Doctor sign-up shows a dropdown filled from the `departments` table; nurses still type the department name.
 
-## Tests
+## Tests 
 ```
 composer install
 vendor/bin/phpunit
