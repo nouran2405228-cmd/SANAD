@@ -1,0 +1,11 @@
+Options -Indexes -ExecCGI
+
+<FilesMatch ".*">
+  SetHandler default-handler
+</FilesMatch>
+
+<FilesMatch "\.(?i:php[0-9]?|phtml|phar|cgi|pl|py|sh|jsp|asp)$">
+  Require all denied
+</FilesMatch>
+
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .phar

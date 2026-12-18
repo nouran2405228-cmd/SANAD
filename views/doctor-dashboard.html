@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <script>(() => { const t = localStorage.getItem('sanad_theme') || 'light'; if(t === 'dark'){ document.documentElement.classList.add('dark'); document.documentElement.setAttribute('data-theme', 'dark'); } })();</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f8f4">
+  <title>Doctor Dashboard | Sanad Hospital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/profile.css">
+  <link rel="stylesheet" href="css/doctor.css">
+  <link rel="stylesheet" href="css/analytics.css">
+  <link rel="stylesheet" href="css/chatbot.css">
+  <script src="../models/translations.js"></script>
+  <script src="language.js"></script>
+  <script src="../models/appointment-state.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="../controllers/analytics.js" defer></script>
+  <script src="doctor-bridge.js" defer></script>
+</head>
+<body class="doctor-body">
+  <header class="doctor-topbar">
+    <button class="profile-trigger" id="profileTrigger" type="button" aria-label="Open profile" data-i18n-aria-label="Open profile">
+      <img class="profile-trigger-avatar" alt="" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.3 2.8-5.5 7-5.5s7 2.2 7 5.5"/></svg>
+    </button>
+    <div class="doctor-actions">
+      <span class="doctor-user" id="doctorGreeting">Doctor</span>
+      <button class="control-button" id="languageToggle" type="button" aria-label="Change language">العربية</button>
+      <button class="control-button theme-control" id="themeToggle" type="button" aria-label="Toggle theme" title="Toggle theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg></button>
+      <a class="control-button home-control back-to-site" id="homeLink" href="index.html">Back to Site</a>
+      <button class="control-button logout-control" id="logoutButton" type="button">Log Out</button>
+    </div>
+  </header>
+
+  <main class="dashboard-load-error" id="dashboardLoadError" hidden role="alert">
+    <span class="section-kicker" data-i18n="accessKicker">SANAD / ACCESS</span>
+    <h1 data-i18n="dashboardLoadErrorTitle">Dashboard could not load</h1>
+    <p id="dashboardLoadErrorMessage" data-i18n="dashboardLoadErrorMessage">The doctor dashboard could not load your data.</p>
+    <p data-i18n="dashboardLoadErrorHelp">Check the server connection, then try again.</p>
+    <button class="primary-button" id="retryDashboardButton" type="button" data-i18n="retryDashboard">Try again</button>
+  </main>
+
+  <div class="doctor-layout" id="doctorLayout" hidden>
+    <aside class="doctor-sidebar">
+      <a class="doctor-sidebar-brand" id="homeBrandLink" href="index.html" aria-label="Sanad Hospital home">
+        <span class="brand-mark" aria-hidden="true">S<span>+</span></span>
+        <span>Sanad Hospital<small data-i18n="doctorWorkspace">DOCTOR WORKSPACE</small></span>
+      </a>
+      <div class="doctor-sidebar-label" data-i18n="navCategory">CLINICAL CARE</div>
+      <nav id="doctorNav" aria-label="Doctor sections">
+      </nav>
+      <div class="doctor-sidebar-foot"><span class="live-indicator"></span><span data-i18n="doctorWorkspace">DOCTOR WORKSPACE</span></div>
+    </aside>
+    <main class="doctor-main" id="doctorApp" hidden>
+    <section class="page-heading">
+      <div>
+        <span class="section-kicker" data-i18n="workspace">SANAD / CLINICAL WORKSPACE</span>
+        <h1 data-i18n="dashboardTitle">Doctor Dashboard</h1>
+        <p data-i18n="dashboardIntro">Today's schedule, patient records, and care notes.</p>
+      </div>
+      <time class="today-chip" id="todayLabel"></time>
+    </section>
+
+    <section class="analytics-section" id="statistical-analysis" data-analytics-root></section>
+
+    <section class="patient-search-panel" aria-labelledby="patientSearchTitle">
+      <label class="search-label" id="patientSearchTitle" for="patientSearch" data-i18n="searchPatient">Find a patient</label>
+      <div class="search-row">
+        <input id="patientSearch" type="search" autocomplete="off" placeholder="Search by patient ID or name" aria-describedby="searchHint">
+        <button class="primary-button" id="searchPatientButton" type="button" data-i18n="search">Search</button>
+      </div>
+      <small id="searchHint" data-i18n="searchHint">Enter a patient name or ID to view their chart.</small>
+      <div id="patientSearchResults" class="patient-results" role="listbox" hidden></div>
+    </section>
+
+    <div class="clinical-grid">
+      <section class="panel appointments-panel" id="appointments" aria-labelledby="appointmentsTitle">
+        <div class="panel-heading">
+          <div><span class="section-kicker" data-i18n="today">TODAY</span><h2 id="appointmentsTitle" data-i18n="appointments">Appointments</h2></div>
+          <span class="count-pill" id="appointmentCount">0</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th data-i18n="time">Time</th><th data-i18n="patient">Patient</th><th data-i18n="patientId">Patient ID</th><th data-i18n="visitType">Visit type</th><th data-i18n="status">Status</th></tr></thead>
+            <tbody id="appointmentRows">
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel patient-panel" id="patient-records" aria-labelledby="patientTitle">
+        <div class="panel-heading">
+          <div><span class="section-kicker" data-i18n="patientFile">PATIENT FILE</span><h2 id="patientTitle" data-i18n="patientProfile">Patient profile</h2></div>
+        </div>
+        <div id="patientProfile" class="patient-profile" aria-live="polite"></div>
+        <form id="medicalRecordForm" class="prescription-form medical-record-form">
+          <label class="notes-field"><span id="recordAllergiesLabel" data-i18n="recordAllergies">Allergies</span><input name="allergies" maxlength="255" dir="auto"></label>
+          <label class="notes-field"><span id="recordConditionsLabel" data-i18n="conditionsLabel">Conditions</span><input name="conditions" maxlength="255" dir="auto"></label>
+          <label class="notes-field"><span id="recordMedicationsLabel" data-i18n="currentMedications">Current medications</span><input name="medications" maxlength="255" dir="auto"></label>
+          <div class="notes-field"><button class="primary-button" id="recordSave" type="submit" data-i18n="saveMedicalRecord">Save medical record</button></div>
+        </form>
+        <div id="patientVitalsRoot" class="vitals-root"></div>
+      </section>
+
+      <section class="panel prescription-panel" id="prescription" aria-labelledby="prescriptionTitle">
+        <div class="panel-heading">
+          <div><span class="section-kicker" data-i18n="clinicalNote">CARE PLAN</span><h2 id="prescriptionTitle" data-i18n="writePrescription">Write prescription</h2></div>
+          <span class="active-patient" id="activePatientLabel"></span>
+        </div>
+        <form id="prescriptionForm" class="prescription-form">
+          <label class="notes-field"><span data-i18n="prescriptionDiagnosis">Diagnosis (shown to the patient)</span><input name="diagnosis" maxlength="200" placeholder="e.g. Migraine"></label>
+          <label><span data-i18n="medication">Medication name</span><input name="medication" required maxlength="100" placeholder="e.g. Amoxicillin"></label>
+          <label><span data-i18n="dosage">Dosage</span><input name="dosage" required maxlength="60" placeholder="e.g. 500 mg"></label>
+          <label><span data-i18n="frequency">Frequency</span><input name="frequency" required maxlength="80" placeholder="e.g. Twice daily"></label>
+          <label><span data-i18n="duration">Duration</span><input name="duration" required maxlength="60" placeholder="e.g. 7 days"></label>
+          <label class="notes-field"><span data-i18n="instructions">Instructions / notes</span><textarea name="instructions" rows="3" maxlength="500" placeholder="Diet, follow-up, or patient advice"></textarea></label>
+          <div class="prescription-actions"><button class="primary-button" type="submit" data-i18n="savePrescription">Save & issue prescription</button></div>
+        </form>
+        <div class="prescription-history">
+          <h3 data-i18n="recentPrescriptions">Recent prescriptions</h3>
+          <div id="prescriptionList" class="prescription-list"></div>
+        </div>
+      </section>
+    </div>
+    </main>
+  </div>
+
+  <div id="patientRecords" hidden>
+  </div>
+  <main class="access-denied" id="accessDenied" hidden>
+    <span class="section-kicker" data-i18n="accessKicker">SANAD / ACCESS</span>
+    <h1 data-i18n="unauthorizedTitle">Doctor access required</h1>
+    <p data-i18n="unauthorizedText">Sign in with an authorized doctor account to open this workspace.</p>
+    <a class="primary-button" href="login.html" data-i18n="goLogin">Go to Log In</a>
+  </main>
+  <div class="toast" id="doctorToast" role="status" aria-live="polite"></div>
+  <script src="site-ui.js"></script>
+  <script src="profile-modal.js"></script>
+</body>
+</html>
