@@ -6,7 +6,7 @@ use Sanad\Models\DashboardException;
 use Sanad\Models\DoctorDashboardRepository;
 use Sanad\Models\MenuRepository;
 
-final class 
+final class DoctorDashboardController
 {
     private const STATUSES = ['CONFIRMED', 'COMPLETED', 'CANCELLED'];
 
