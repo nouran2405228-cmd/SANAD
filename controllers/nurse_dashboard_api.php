@@ -26,4 +26,3 @@ try {
     http_response_code(500);
     $body = ['success' => false, 'message' => 'Server error.'];
 }
-echo json_encode($body, JSON_UNESCAPED_UNICODE);
