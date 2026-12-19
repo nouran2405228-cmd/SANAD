@@ -2,7 +2,7 @@
 declare(strict_types=1);
 namespace Sanad\Models;
 
-use ;
+use PDO;
 use Throwable;
 
 /** All SQL used by the nurse dashboard. */
