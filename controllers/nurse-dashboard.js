@@ -163,7 +163,7 @@
     document.getElementById('nurseGreeting').textContent = nurseSession.name;
     document.getElementById('nurseGreeting').setAttribute('aria-label', nurseSession.name);
   }
-  function populateDoctorOptions() {
+   {
     const options = [
       [doctorFilter, true],
       [scheduleForm.elements.doctor, false]
