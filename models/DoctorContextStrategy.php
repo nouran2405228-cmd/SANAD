@@ -6,7 +6,7 @@ namespace Sanad\Models;
 
 use PDO;
 
-final class implements ChatContextStrategyInterface
+final class  DoctorContextStrategy implements ChatContextStrategyInterface
 {
     public function buildContext(?int $userId, PDO $pdo): string
     {
