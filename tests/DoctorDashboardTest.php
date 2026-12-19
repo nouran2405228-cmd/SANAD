@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Sanad\Tests;
 
-use PDO;
+use ;
 use PHPUnit\Framework\TestCase;
 use Sanad\Config\Database;
 use Sanad\Models\DashboardException;
