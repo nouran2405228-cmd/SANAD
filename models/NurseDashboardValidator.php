@@ -4,7 +4,7 @@ namespace Sanad\Models;
 
 use DateTimeImmutable;
 
-final class NurseDashboardValidator
+final class 
 {
     public function patientName(mixed $value): string
     {
