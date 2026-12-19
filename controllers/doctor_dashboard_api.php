@@ -12,7 +12,7 @@ header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store');
 
 try {
-    $db = Database::getInstance()->getConnection();
+    
     $session = new SessionManager();
     $controller = new DoctorDashboardController(
         new DoctorDashboardRepository($db), new MenuRepository($db), $session, new CsrfGuard($session)
