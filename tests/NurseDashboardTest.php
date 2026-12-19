@@ -21,6 +21,6 @@ final class NurseDashboardTest extends TestCase
     public function testPastDateIsRejected(): void
     {
         $this->expectException(DashboardException::class);
-        ( NurseDashboardValidator())->futureDate('2000-01-01');
+        (new NurseDashboardValidator())->futureDate('2000-01-01');
     }
 }
