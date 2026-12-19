@@ -31,6 +31,7 @@ final class ProfileController
      * @param array<string, mixed> $files
      * @return array<string, mixed>
      */
+    //public function handle//
     public function handle(string $method, array $query, array $post, array $files): array
     {
         $this->session->start();
